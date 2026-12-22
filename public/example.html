@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Template Pair example</title>
+<p><label>Filled example <input type="file" accept=".xlsx"></label></p>
+<p><label>Blank template <input type="file" accept=".xlsx"></label></p>
+<button>Compare</button>
+<pre aria-live="polite"></pre>
+<script src="check.js"></script>
+<script>
+document.querySelector('button').onclick = async function () {
+  const [a, b] = Array.from(document.querySelectorAll('input'), el => el.files[0]);
+  const result = document.querySelector('pre');
+  this.disabled = true;
+  try {
+    const {stats, rows} = Pair.check(await Pair.read(a), await Pair.read(b));
+    result.textContent = JSON.stringify(stats, null, 2) + '\n' +
+      rows.map(row => [row.name, row.where, row.kind].join(' | ')).join('\n');
+  } catch (error) { result.textContent = error.message; }
+  finally { this.disabled = false; }
+};
+</script>
